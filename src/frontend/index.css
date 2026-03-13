@@ -1,0 +1,252 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ——————————————————————————————————————————
+   SmartColor Studio — Custom Fonts
+—————————————————————————————————————————— */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/assets/fonts/BricolageGrotesque[opsz,wdth,wght].woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Outfit";
+  src: url("/assets/fonts/Outfit[wght].woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* ——————————————————————————————————————————
+   SmartColor Studio — OKLCH Design Tokens
+—————————————————————————————————————————— */
+
+@layer base {
+  :root {
+    --radius: 1rem;
+
+    /* Core palette: warm cream + vibrant coral-orange + deep teal */
+    --background: 0.98 0.008 85;
+    --foreground: 0.18 0.03 260;
+
+    --card: 1 0 0;
+    --card-foreground: 0.18 0.03 260;
+
+    --popover: 1 0 0;
+    --popover-foreground: 0.18 0.03 260;
+
+    /* Coral-orange primary */
+    --primary: 0.64 0.22 38;
+    --primary-foreground: 1 0 0;
+
+    /* Soft teal secondary */
+    --secondary: 0.94 0.04 195;
+    --secondary-foreground: 0.25 0.08 210;
+
+    --muted: 0.95 0.012 85;
+    --muted-foreground: 0.52 0.025 260;
+
+    /* Amber accent */
+    --accent: 0.88 0.14 85;
+    --accent-foreground: 0.18 0.03 260;
+
+    --destructive: 0.577 0.245 27.325;
+    --destructive-foreground: 0.985 0 0;
+
+    --border: 0.9 0.02 85;
+    --input: 0.9 0.02 85;
+    --ring: 0.64 0.22 38;
+
+    /* Chart colors */
+    --chart-1: 0.64 0.22 38;
+    --chart-2: 0.58 0.18 195;
+    --chart-3: 0.72 0.16 120;
+    --chart-4: 0.82 0.18 85;
+    --chart-5: 0.65 0.2 310;
+
+    /* Sidebar */
+    --sidebar: 0.98 0.008 85;
+    --sidebar-foreground: 0.18 0.03 260;
+    --sidebar-primary: 0.64 0.22 38;
+    --sidebar-primary-foreground: 1 0 0;
+    --sidebar-accent: 0.94 0.04 195;
+    --sidebar-accent-foreground: 0.25 0.08 210;
+    --sidebar-border: 0.9 0.02 85;
+    --sidebar-ring: 0.64 0.22 38;
+
+    /* App-specific tokens */
+    --studio-coral: 0.64 0.22 38;
+    --studio-teal: 0.58 0.18 195;
+    --studio-amber: 0.82 0.18 82;
+    --studio-mint: 0.72 0.14 155;
+    --studio-violet: 0.62 0.18 295;
+    --studio-rose: 0.65 0.22 15;
+    --studio-sky: 0.68 0.16 225;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    background-image: radial-gradient(
+        circle at 15% 20%,
+        oklch(0.96 0.04 85 / 0.6) 0%,
+        transparent 45%
+      ),
+      radial-gradient(
+        circle at 85% 80%,
+        oklch(0.94 0.05 195 / 0.4) 0%,
+        transparent 40%
+      );
+    background-attachment: fixed;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ——————————————————————————————————————————
+   Wizard slide transition classes
+—————————————————————————————————————————— */
+
+.step-enter-from-right {
+  transform: translateX(60px);
+  opacity: 0;
+}
+.step-enter-from-left {
+  transform: translateX(-60px);
+  opacity: 0;
+}
+.step-enter-active {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease-out;
+}
+.step-visible {
+  transform: translateX(0);
+  opacity: 1;
+}
+.step-exit-to-left {
+  transform: translateX(-60px);
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.55, 0, 1, 0.45),
+    opacity 0.22s ease-in;
+}
+.step-exit-to-right {
+  transform: translateX(60px);
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.55, 0, 1, 0.45),
+    opacity 0.22s ease-in;
+}
+
+/* Screen fade transition */
+.screen-fade-enter {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.screen-fade-active {
+  transition: opacity 0.35s ease-out, transform 0.35s ease-out;
+}
+.screen-fade-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Staggered card entrance */
+@keyframes card-pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.card-animate {
+  animation: card-pop 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card-animate-1 { animation-delay: 0.05s; }
+.card-animate-2 { animation-delay: 0.1s; }
+.card-animate-3 { animation-delay: 0.15s; }
+.card-animate-4 { animation-delay: 0.2s; }
+.card-animate-5 { animation-delay: 0.25s; }
+.card-animate-6 { animation-delay: 0.3s; }
+
+/* Progress bar smooth fill */
+.progress-fill {
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Selection card pulse */
+@keyframes selection-pulse {
+  0% { box-shadow: 0 0 0 0 oklch(0.64 0.22 38 / 0.4); }
+  70% { box-shadow: 0 0 0 8px oklch(0.64 0.22 38 / 0); }
+  100% { box-shadow: 0 0 0 0 oklch(0.64 0.22 38 / 0); }
+}
+
+.selection-pulse {
+  animation: selection-pulse 0.5s ease-out;
+}
+
+/* Floating dots background pattern */
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
+}
+
+.float-anim {
+  animation: float-slow 4s ease-in-out infinite;
+}
+
+/* Book page — always visible outside print */
+.book-print-page {
+  display: block;
+}
+
+/* Print styles for PDF export */
+@media print {
+  body > *:not(#smartcolor-print-root) {
+    display: none !important;
+  }
+  #smartcolor-print-root {
+    display: block !important;
+    position: static !important;
+    visibility: visible !important;
+    z-index: auto !important;
+    width: 100% !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+  .print-page {
+    page-break-after: always;
+    page-break-inside: avoid;
+    width: 210mm !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+  .print-page:last-child {
+    page-break-after: auto;
+  }
+  /* Legacy support */
+  .book-print-page {
+    display: block !important;
+    page-break-after: always;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .print-book-container {
+    display: block !important;
+  }
+}
