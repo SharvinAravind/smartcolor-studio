@@ -1,28 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { AgeRules, BookConfig, PrintFormat, Theme } from "../backend.d";
-import { useActor } from "./useActor";
+import type { AgeRules, BookConfig, PrintFormat, Theme } from "../types/book";
+import { getDefaultAgeRules } from "../utils/bookGenerator";
 
 export function useGetAllConfigs() {
-  const { actor, isFetching } = useActor();
   return useQuery<BookConfig[]>({
     queryKey: ["bookConfigs"],
     queryFn: async () => {
-      if (!actor) return [];
-      return actor.getAllConfigs();
+      // Backend does not expose getAllConfigs — books are generated client-side.
+      return [];
     },
-    enabled: !!actor && !isFetching,
   });
 }
 
 export function useComputeAgeRules(age: bigint | null) {
-  const { actor, isFetching } = useActor();
   return useQuery<AgeRules | null>({
     queryKey: ["ageRules", age?.toString()],
     queryFn: async () => {
-      if (!actor || age === null) return null;
-      return actor.computeAgeRules(age);
+      if (age === null) return null;
+      return getDefaultAgeRules(age);
     },
-    enabled: !!actor && !isFetching && age !== null,
+    enabled: age !== null,
   });
 }
 
@@ -37,21 +34,21 @@ export interface CreateBookParams {
 }
 
 export function useCreateBookConfig() {
-  const { actor } = useActor();
   const queryClient = useQueryClient();
-
   return useMutation<BookConfig, Error, CreateBookParams>({
     mutationFn: async (params) => {
-      if (!actor) throw new Error("Actor not ready");
-      return actor.createBookConfig(
-        params.age,
-        params.theme,
-        params.pageCount,
-        params.includePuzzles,
-        params.includeTracing,
-        params.includeCertificate,
-        params.printFormat,
-      );
+      const config: BookConfig = {
+        id: BigInt(Date.now()),
+        age: params.age,
+        theme: params.theme,
+        pageCount: params.pageCount,
+        includePuzzles: params.includePuzzles,
+        includeTracing: params.includeTracing,
+        includeCertificate: params.includeCertificate,
+        printFormat: params.printFormat,
+        createdAt: BigInt(Date.now()),
+      };
+      return config;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bookConfigs"] });

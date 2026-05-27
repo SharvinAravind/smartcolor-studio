@@ -4,9 +4,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BookOpen, Download, Eye, FileJson, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { type BookConfig, PrintFormat } from "../../backend.d";
 import { AGE_TIERS, THEME_OPTIONS } from "../../data/wizardData";
 import { useGetAllConfigs } from "../../hooks/useQueries";
+import { type BookConfig, PrintFormat } from "../../types/book";
 import {
   type GeneratedBook,
   generateBook,

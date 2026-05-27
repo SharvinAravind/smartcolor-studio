@@ -2,11 +2,11 @@ import { Button } from "@/components/ui/button";
 import { ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { PrintFormat } from "../../backend.d";
 import {
   useComputeAgeRules,
   useCreateBookConfig,
 } from "../../hooks/useQueries";
+import { PrintFormat } from "../../types/book";
 import type { AgeTier, WizardState } from "../../types/wizard";
 import { type GeneratedBook, generateBook } from "../../utils/bookGenerator";
 import { BookViewer } from "../book/BookViewer";

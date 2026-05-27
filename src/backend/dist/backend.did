@@ -1,0 +1,60 @@
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfile = record {name: text;};
+type Theme = 
+ variant {
+   animals;
+   fairyTales;
+   seasons;
+   vehicles;
+ };
+type PrintFormat = 
+ variant {
+   a4;
+   a5;
+   european;
+   pdf;
+   usLetter;
+ };
+type BookConfig = 
+ record {
+   age: nat;
+   id: nat;
+   includeCertificate: bool;
+   includePuzzles: bool;
+   includeTracing: bool;
+   pageCount: nat;
+   printFormat: PrintFormat;
+   theme: Theme;
+   userId: principal;
+ };
+type AgeRules = 
+ record {
+   borderStyle: text;
+   complexity: nat;
+   fontSize: nat;
+   instructionLength: nat;
+   layoutDensity: float64;
+   lineThickness: float64;
+   puzzleType: text;
+   shadingLevel: nat;
+ };
+service : {
+  _initializeAccessControl: () -> ();
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  computeAgeRules: (age: nat) -> (AgeRules) query;
+  createBookConfig: (age: nat, theme: Theme, pageCount: nat, includePuzzles:
+   bool, includeTracing: bool, includeCertificate: bool, printFormat:
+   PrintFormat) -> (BookConfig);
+  getAllConfigs: () -> (vec BookConfig) query;
+  getBookConfig: (id: nat) -> (BookConfig) query;
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getUserProfile: (user: principal) -> (opt UserProfile) query;
+  isCallerAdmin: () -> (bool) query;
+  saveCallerUserProfile: (profile: UserProfile) -> ();
+}

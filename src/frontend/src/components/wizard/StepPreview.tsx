@@ -2,13 +2,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2 } from "lucide-react";
-import { PrintFormat } from "../../backend.d";
 import {
   AGE_TIERS,
   COMPLEXITY_LABELS,
   SHADING_LABELS,
   THEME_OPTIONS,
 } from "../../data/wizardData";
+import { PrintFormat } from "../../types/book";
 import type { WizardState } from "../../types/wizard";
 
 interface Props {

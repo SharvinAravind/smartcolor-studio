@@ -3730,31 +3730,6 @@ function getThemeAccent(theme: string): string {
 
 // ─── Main Professional Coloring Page Layout ───────────────────────────────────
 
-function getThemeColorFilter(theme: string): string {
-  const t = theme.toLowerCase();
-  if (t.includes("vehicle"))
-    return "sepia(1) saturate(3) hue-rotate(200deg) brightness(0.9)";
-  if (t.includes("nature"))
-    return "sepia(1) saturate(4) hue-rotate(80deg) brightness(0.85)";
-  if (t.includes("fantasy"))
-    return "sepia(1) saturate(3) hue-rotate(260deg) brightness(0.85)";
-  if (t.includes("plants") || t.includes("plant"))
-    return "sepia(1) saturate(4) hue-rotate(90deg) brightness(0.85)";
-  if (t.includes("space"))
-    return "sepia(1) saturate(3) hue-rotate(220deg) brightness(0.7)";
-  if (t.includes("ocean"))
-    return "sepia(1) saturate(4) hue-rotate(170deg) brightness(0.85)";
-  if (t.includes("dinosaur") || t.includes("dino"))
-    return "sepia(1) saturate(3) hue-rotate(100deg) brightness(0.85)";
-  if (t.includes("bug") || t.includes("insect"))
-    return "sepia(1) saturate(4) hue-rotate(50deg) brightness(0.85)";
-  if (t.includes("fairy") || t.includes("tale"))
-    return "sepia(1) saturate(3) hue-rotate(290deg) brightness(0.85)";
-  if (t.includes("animal"))
-    return "sepia(1) saturate(4) hue-rotate(10deg) brightness(0.85)";
-  return "sepia(1) saturate(3) hue-rotate(30deg) brightness(0.85)";
-}
-
 // ─── Main Professional Coloring Page Layout ───────────────────────────────────
 
 function ProfessionalColoringPage({
@@ -3780,15 +3755,12 @@ function ProfessionalColoringPage({
   ];
 
   const seriesLabel = page.seriesLabel ?? "LITTLE ARTIST'S COLORING QUEST";
-  const referenceLabel = page.referenceLabel ?? page.title;
   const story =
     page.story ??
     "A wonderful character lives in a colorful world full of adventure and imagination. Every day brings a new discovery and a new friend to make.";
   const instruction =
     page.instructions ??
     "USE YOUR BRIGHTEST CRAYONS TO BRING THIS PAGE TO LIFE!";
-
-  const colorFilter = getThemeColorFilter(metadata.theme);
 
   return (
     <div
@@ -3865,139 +3837,65 @@ function ProfessionalColoringPage({
         {page.title}
       </h2>
 
-      {/* Reference + Color Suggestions row */}
-      <div style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}>
-        {/* Color Reference panel — same SVG, colorized */}
-        <div style={{ flexShrink: 0, width: "84px" }}>
-          <div
-            style={{
-              fontSize: "7px",
-              fontWeight: 700,
-              color: accent,
-              letterSpacing: "1.5px",
-              textTransform: "uppercase",
-              marginBottom: "3px",
-              fontFamily: "sans-serif",
-            }}
-          >
-            COLOR REF
-          </div>
-          {/* Colorized reference thumbnail — use AI image if available, else CSS filter */}
-          {page.imageUrl ? (
-            <img
-              src={page.imageUrl}
-              width="80"
-              height="60"
-              style={{
-                objectFit: "cover",
-                borderRadius: "6px",
-                border: "1.5px solid #e5e7eb",
-                display: "block",
-              }}
-              alt="Color reference"
-            />
-          ) : (
+      {/* Color Suggestions */}
+      <div
+        style={{
+          padding: "6px 0",
+        }}
+      >
+        <div
+          style={{
+            fontSize: "8px",
+            fontWeight: 800,
+            color: accent,
+            letterSpacing: "1.5px",
+            textTransform: "uppercase",
+            marginBottom: "6px",
+            fontFamily: "sans-serif",
+          }}
+        >
+          🎨 COLOR SUGGESTIONS
+        </div>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "6px 12px",
+          }}
+        >
+          {colors.slice(0, 6).map((c) => (
             <div
-              style={{
-                width: "80px",
-                height: "60px",
-                borderRadius: "6px",
-                border: "1.5px solid #e5e7eb",
-                overflow: "hidden",
-                position: "relative",
-                filter: colorFilter,
-              }}
+              key={c.name}
+              style={{ display: "flex", alignItems: "center", gap: "5px" }}
             >
               <div
                 style={{
-                  transform: "scale(0.22)",
-                  transformOrigin: "top left",
-                  width: "454px",
-                  height: "272px",
-                  pointerEvents: "none",
+                  width: "16px",
+                  height: "16px",
+                  borderRadius: "4px",
+                  backgroundColor: c.hex,
+                  border: "1.5px solid #9ca3af",
+                  flexShrink: 0,
+                  boxShadow: "0 1px 2px rgba(0,0,0,0.15)",
+                }}
+              />
+              <span
+                style={{
+                  fontSize: "9px",
+                  color: "#1f2937",
+                  fontFamily: "sans-serif",
+                  fontWeight: 600,
+                  lineHeight: 1.2,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  maxWidth: "90px",
                 }}
               >
-                {illustration}
-              </div>
+                {c.name}
+              </span>
             </div>
-          )}
-          <div
-            style={{
-              marginTop: "3px",
-              background: accent,
-              color: "white",
-              borderRadius: "99px",
-              fontSize: "7px",
-              fontWeight: 700,
-              textAlign: "center",
-              padding: "2px 5px",
-              fontFamily: "sans-serif",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-              maxWidth: "80px",
-            }}
-          >
-            {referenceLabel.length > 16
-              ? `${referenceLabel.substring(0, 14)}\u2026`
-              : referenceLabel}
-          </div>
-        </div>
-
-        {/* Color Suggestions */}
-        <div style={{ flex: 1 }}>
-          <div
-            style={{
-              fontSize: "7px",
-              fontWeight: 700,
-              color: accent,
-              letterSpacing: "1.5px",
-              textTransform: "uppercase",
-              marginBottom: "3px",
-              fontFamily: "sans-serif",
-            }}
-          >
-            COLOR SUGGESTIONS
-          </div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "3px 6px",
-            }}
-          >
-            {colors.slice(0, 5).map((c) => (
-              <div
-                key={c.name}
-                style={{ display: "flex", alignItems: "center", gap: "4px" }}
-              >
-                <div
-                  style={{
-                    width: "11px",
-                    height: "11px",
-                    borderRadius: "3px",
-                    backgroundColor: c.hex,
-                    border: "1px solid #d1d5db",
-                    flexShrink: 0,
-                  }}
-                />
-                <span
-                  style={{
-                    fontSize: "9px",
-                    color: "#374151",
-                    fontFamily: "sans-serif",
-                    lineHeight: 1.2,
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    maxWidth: "80px",
-                  }}
-                >
-                  {c.name}
-                </span>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
       </div>
 
@@ -4025,7 +3923,7 @@ function ProfessionalColoringPage({
               maxWidth: "100%",
               maxHeight: "100%",
               objectFit: "contain",
-              filter: "grayscale(1) contrast(1.2)",
+              filter: "grayscale(1) contrast(1.3) brightness(1.05)",
               display: "block",
             }}
             alt={page.title}

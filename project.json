@@ -1,0 +1,19 @@
+{
+  "overview": "SmartColor Studio is an age-adaptive coloring book platform that generates unique story-driven illustrations for children ages 1–15, with each page's story used as the direct drawing prompt.",
+  "features": [
+    "Story-first image generation: each page's story becomes the DALL-E illustration prompt",
+    "Age-adaptive drawing complexity: simple bold lines for young children, detailed intricate outlines for older children",
+    "Fully unique illustrations per page with deduplication and anti-repetition",
+    "5-step animated wizard with age tiers, themes, and border styles",
+    "Full book viewer with PDF, JSON, and CSV export"
+  ],
+  "category": "education",
+  "tags": [
+    "coloring-book",
+    "children",
+    "ai-generated",
+    "education",
+    "creative"
+  ],
+  "last_updated": "2026-05-26T19:06:57.549Z"
+}

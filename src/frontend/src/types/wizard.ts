@@ -1,4 +1,4 @@
-import type { AgeRules, PrintFormat } from "../backend.d";
+import type { AgeRules, PrintFormat } from "./book";
 
 export interface AgeTier {
   id: number;

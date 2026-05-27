@@ -105,7 +105,7 @@
   --tw-contain-paint:  ;
   --tw-contain-style:  ;
 }/*
-! tailwindcss v3.4.18 | MIT License | https://tailwindcss.com
+! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com
 *//*
 1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
 2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
@@ -2206,6 +2206,9 @@ video {
 .uppercase {
   text-transform: uppercase;
 }
+.lowercase {
+  text-transform: lowercase;
+}
 .capitalize {
   text-transform: capitalize;
 }
@@ -2359,6 +2362,10 @@ video {
 .underline-offset-4 {
   text-underline-offset: 4px;
 }
+.antialiased {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
 .opacity-0 {
   opacity: 0;
 }
@@ -2472,10 +2479,6 @@ video {
 }
 .grayscale {
   --tw-grayscale: grayscale(100%);
-  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
-}
-.sepia {
-  --tw-sepia: sepia(100%);
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
 .filter {
@@ -2665,8 +2668,8 @@ video {
   opacity: 0;
 }
 .step-enter-active {
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.3s ease-out;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s
+    ease-out;
 }
 .step-visible {
   transform: translateX(0);
@@ -2675,14 +2678,14 @@ video {
 .step-exit-to-left {
   transform: translateX(-60px);
   opacity: 0;
-  transition: transform 0.28s cubic-bezier(0.55, 0, 1, 0.45),
-    opacity 0.22s ease-in;
+  transition: transform 0.28s cubic-bezier(0.55, 0, 1, 0.45), opacity 0.22s
+    ease-in;
 }
 .step-exit-to-right {
   transform: translateX(60px);
   opacity: 0;
-  transition: transform 0.28s cubic-bezier(0.55, 0, 1, 0.45),
-    opacity 0.22s ease-in;
+  transition: transform 0.28s cubic-bezier(0.55, 0, 1, 0.45), opacity 0.22s
+    ease-in;
 }
 
 /* Screen fade transition */
@@ -2714,12 +2717,24 @@ video {
   animation: card-pop 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.card-animate-1 { animation-delay: 0.05s; }
-.card-animate-2 { animation-delay: 0.1s; }
-.card-animate-3 { animation-delay: 0.15s; }
-.card-animate-4 { animation-delay: 0.2s; }
-.card-animate-5 { animation-delay: 0.25s; }
-.card-animate-6 { animation-delay: 0.3s; }
+.card-animate-1 {
+  animation-delay: 0.05s;
+}
+.card-animate-2 {
+  animation-delay: 0.1s;
+}
+.card-animate-3 {
+  animation-delay: 0.15s;
+}
+.card-animate-4 {
+  animation-delay: 0.2s;
+}
+.card-animate-5 {
+  animation-delay: 0.25s;
+}
+.card-animate-6 {
+  animation-delay: 0.3s;
+}
 
 /* Progress bar smooth fill */
 .progress-fill {
@@ -2728,9 +2743,15 @@ video {
 
 /* Selection card pulse */
 @keyframes selection-pulse {
-  0% { box-shadow: 0 0 0 0 oklch(0.64 0.22 38 / 0.4); }
-  70% { box-shadow: 0 0 0 8px oklch(0.64 0.22 38 / 0); }
-  100% { box-shadow: 0 0 0 0 oklch(0.64 0.22 38 / 0); }
+  0% {
+    box-shadow: 0 0 0 0 oklch(0.64 0.22 38 / 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 8px oklch(0.64 0.22 38 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 oklch(0.64 0.22 38 / 0);
+  }
 }
 
 .selection-pulse {
@@ -2739,8 +2760,13 @@ video {
 
 /* Floating dots background pattern */
 @keyframes float-slow {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-12px); }
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
 }
 
 .float-anim {

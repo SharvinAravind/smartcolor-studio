@@ -2,11 +2,9 @@ import Nat "mo:core/Nat";
 import Map "mo:core/Map";
 import Principal "mo:core/Principal";
 import Order "mo:core/Order";
-import Array "mo:core/Array";
 import Runtime "mo:core/Runtime";
-import Iter "mo:core/Iter";
-import AccessControl "authorization/access-control";
-import MixinAuthorization "authorization/MixinAuthorization";
+import AccessControl "mo:caffeineai-authorization/access-control";
+import MixinAuthorization "mo:caffeineai-authorization/MixinAuthorization";
 
 actor {
   // Initialize the access control system

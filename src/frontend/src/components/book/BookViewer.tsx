@@ -11,10 +11,8 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import {
-  generateAllPageMetadata,
-  generatePageImages,
-} from "../../lib/openrouterApi";
+import type { StoryFirstPageResult } from "../../lib/openrouterApi";
+import { generateStoryFirstPages } from "../../lib/openrouterApi";
 import type { BookPage, GeneratedBook } from "../../utils/bookGenerator";
 import {
   downloadCSV,
@@ -36,6 +34,9 @@ export function BookViewer({ book, onClose, onSave, isSaving }: Props) {
   const [enrichedPages, setEnrichedPages] = useState<BookPage[]>(book.pages);
   const [isEnhancing, setIsEnhancing] = useState(false);
   const [isEnhanced, setIsEnhanced] = useState(false);
+  const [enhancingPhase, setEnhancingPhase] = useState<
+    "idle" | "stories" | "illustrations"
+  >("idle");
 
   const totalPages = enrichedPages.length;
   const currentPage = enrichedPages[currentPageIdx];
@@ -51,69 +52,53 @@ export function BookViewer({ book, onClose, onSave, isSaving }: Props) {
 
       if (coloringPages.length === 0) return;
 
-      const subjects = coloringPages.map(
-        ({ page }) => page.referenceLabel ?? page.title,
-      );
-      const seriesLabel =
-        coloringPages[0]?.page.seriesLabel ??
-        `LITTLE ARTIST'S ${book.metadata.theme.toUpperCase()} QUEST`;
-
       setIsEnhancing(true);
+      setEnhancingPhase("stories");
+
       try {
-        const metadataList = await generateAllPageMetadata({
-          theme: book.metadata.theme,
-          ageLabel: book.metadata.ageLabel,
-          subjects,
-          seriesLabel,
-        });
+        const progressivePages = [...book.pages];
 
-        if (cancelled) return;
+        // Story-first pipeline: stories are generated first then used as DALL-E prompts.
+        // The UI updates progressively as each page completes.
+        await generateStoryFirstPages(
+          coloringPages,
+          book.metadata.theme,
+          book.metadata.ageLabel,
+          (specIndex: number, result: StoryFirstPageResult) => {
+            if (cancelled) return;
+            const { idx } = coloringPages[specIndex];
 
-        if (metadataList.length > 0) {
-          const updated = [...book.pages];
-          coloringPages.forEach(({ idx }, i) => {
-            const meta = metadataList[i];
-            if (meta) {
-              updated[idx] = {
-                ...updated[idx],
-                title: meta.title || updated[idx].title,
-                story: meta.story || updated[idx].story,
-                instructions: meta.instruction || updated[idx].instructions,
-                colors: meta.colors?.length ? meta.colors : updated[idx].colors,
-                referenceLabel:
-                  meta.referenceLabel || updated[idx].referenceLabel,
-              };
+            // Switch phase banner from stories → illustrations after first image lands
+            if (specIndex === 0 && result.mainUrl) {
+              setEnhancingPhase("illustrations");
             }
-          });
-          setEnrichedPages(updated);
 
-          // Generate images for each coloring page
-          if (!cancelled) setIsEnhancing(true);
-          try {
-            const imageUrls = await generatePageImages(
-              subjects,
-              book.metadata.theme,
-            );
-            if (!cancelled && imageUrls.length > 0) {
-              const withImages = [...updated];
-              coloringPages.forEach(({ idx }, i) => {
-                const url = imageUrls[i];
-                if (url) {
-                  withImages[idx] = { ...withImages[idx], imageUrl: url };
-                }
-              });
-              setEnrichedPages(withImages);
-            }
-          } catch (imgErr) {
-            console.warn("Image generation failed:", imgErr);
-          }
+            progressivePages[idx] = {
+              ...progressivePages[idx],
+              title: result.title || progressivePages[idx].title,
+              story: result.story || progressivePages[idx].story,
+              instructions:
+                result.instruction || progressivePages[idx].instructions,
+              colors: result.colors?.length
+                ? result.colors
+                : progressivePages[idx].colors,
+              referenceLabel: result.referenceLabel || result.sceneSpec.subject,
+              imageUrl: result.mainUrl || progressivePages[idx].imageUrl,
+              referenceImageUrl:
+                result.referenceUrl || progressivePages[idx].referenceImageUrl,
+            };
+            setEnrichedPages([...progressivePages]);
+          },
+        );
 
-          setIsEnhanced(true);
-        }
+        if (!cancelled) setIsEnhanced(true);
       } catch (err) {
         console.warn("AI enhancement failed:", err);
       } finally {
-        if (!cancelled) setIsEnhancing(false);
+        if (!cancelled) {
+          setIsEnhancing(false);
+          setEnhancingPhase("idle");
+        }
       }
     }
 
@@ -148,7 +133,7 @@ export function BookViewer({ book, onClose, onSave, isSaving }: Props) {
 
   const handlePDF = () => {
     setIsPrinting(true);
-    toast.success("Preparing full book PDF…", {
+    toast.success("Preparing full book PDF\u2026", {
       description: `Building all ${totalPages} pages for printing.`,
     });
     requestAnimationFrame(() => {
@@ -229,8 +214,8 @@ export function BookViewer({ book, onClose, onSave, isSaving }: Props) {
                 margin: "2px 0 0",
               }}
             >
-              For {book.metadata.childName} · {book.metadata.ageLabel} ·{" "}
-              {book.metadata.theme}
+              For {book.metadata.childName} \u00b7 {book.metadata.ageLabel}{" "}
+              \u00b7 {book.metadata.theme}
             </p>
           )}
         </div>
@@ -287,19 +272,24 @@ export function BookViewer({ book, onClose, onSave, isSaving }: Props) {
               display: "flex",
               alignItems: "center",
               gap: "8px",
-              backgroundColor: "#f0fdfa",
-              border: "1px solid #5eead4",
+              backgroundColor:
+                enhancingPhase === "stories" ? "#fefce8" : "#f0fdfa",
+              border: `1px solid ${enhancingPhase === "stories" ? "#fde047" : "#5eead4"}`,
               borderRadius: "99px",
               padding: "6px 14px",
               fontSize: "12px",
-              color: "#0d9488",
+              color: enhancingPhase === "stories" ? "#a16207" : "#0d9488",
               fontFamily: "sans-serif",
               fontWeight: 600,
               animation: "pulse 1.5s ease-in-out infinite",
             }}
           >
             <Sparkles size={14} />
-            <span>✨ Enhancing pages with AI…</span>
+            <span>
+              {enhancingPhase === "stories"
+                ? "\u270D\uFE0F Crafting your stories\u2026"
+                : "\uD83C\uDFA8 Bringing stories to life\u2026 pages update as each completes"}
+            </span>
           </div>
         )}
         {isEnhanced && !isEnhancing && (
@@ -413,13 +403,14 @@ export function BookViewer({ book, onClose, onSave, isSaving }: Props) {
           }}
         >
           <span>
-            {currentPage.type === "cover" && "📖 Cover"}
-            {currentPage.type === "coloring" && "🖍️ Coloring Page"}
-            {currentPage.type === "tracing" && "✏️ Tracing Page"}
-            {currentPage.type === "puzzle" && "🧩 Puzzle Page"}
-            {currentPage.type === "certificate" && "🏆 Certificate"}
-            {currentPage.type === "stepByStep" && "📀 Step-by-Step"}
-            {currentPage.type === "shading" && "🎨 Shading Exercise"}
+            {currentPage.type === "cover" && "\uD83D\uDCD6 Cover"}
+            {currentPage.type === "coloring" &&
+              "\uD83D\uDD8D\uFE0F Coloring Page"}
+            {currentPage.type === "tracing" && "\u270F\uFE0F Tracing Page"}
+            {currentPage.type === "puzzle" && "\uD83E\uDDE9 Puzzle Page"}
+            {currentPage.type === "certificate" && "\uD83C\uDFC6 Certificate"}
+            {currentPage.type === "stepByStep" && "\uD83D\uDCC0 Step-by-Step"}
+            {currentPage.type === "shading" && "\uD83C\uDFA8 Shading Exercise"}
           </span>
         </div>
 
@@ -452,7 +443,7 @@ export function BookViewer({ book, onClose, onSave, isSaving }: Props) {
             margin: "4px 0 0",
           }}
         >
-          ← → arrow keys to navigate
+          \u2190 \u2192 arrow keys to navigate
         </p>
       </div>
 
@@ -494,7 +485,7 @@ export function BookViewer({ book, onClose, onSave, isSaving }: Props) {
             className="hover:opacity-90 transition-opacity"
           >
             <Download size={14} className="mr-1.5" />
-            {isPrinting ? "Preparing…" : `PDF (${totalPages}p)`}
+            {isPrinting ? "Preparing\u2026" : `PDF (${totalPages}p)`}
           </Button>
 
           <Button
@@ -558,7 +549,7 @@ export function BookViewer({ book, onClose, onSave, isSaving }: Props) {
             className="hover:opacity-90 transition-opacity"
           >
             <Save size={14} className="mr-1.5" />
-            {isSaving ? "Saving…" : "Save to Library"}
+            {isSaving ? "Saving\u2026" : "Save to Library"}
           </Button>
         </div>
       </div>

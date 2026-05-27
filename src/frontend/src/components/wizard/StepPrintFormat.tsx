@@ -1,5 +1,5 @@
-import { PrintFormat } from "../../backend.d";
 import { PRINT_FORMAT_OPTIONS } from "../../data/wizardData";
+import { PrintFormat } from "../../types/book";
 
 interface Props {
   selected: PrintFormat;

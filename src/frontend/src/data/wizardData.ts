@@ -1,4 +1,4 @@
-import { PrintFormat } from "../backend.d";
+import { PrintFormat } from "../types/book";
 import type { AgeTier, ThemeOption } from "../types/wizard";
 
 export const AGE_TIERS: AgeTier[] = [
